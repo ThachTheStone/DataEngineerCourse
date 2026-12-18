@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Buổi 06: Mind map và mô phỏng giải thuật</title>
+<meta name="claude:search" content="Trang ôn tập Buổi 06 Python cho Data Engineering: mind map 8 nhánh lớn (hàm def, Hash Map/Set, Heap, Sorting, Two Pointers, Sliding Window, Merge Intervals, Generator và Chunking) và phần mô phỏng hoạt hình từng bước của từng thuật toán. Người xem bấm chạy, lùi, tới để xem ô dữ liệu di chuyển, con trỏ trượt và dòng code tương ứng sáng lên. Giống một trình trực quan hoá thuật toán kiểu VisuAlgo.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@700&family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--g:#00463c;--lime:#e6f5c8;--coral:#ff6f59;--bg:light-dark(#ffffff,#0b1a17);--ink:light-dark(#0f2622,#e8f1ec);--mut:light-dark(#566b66,#9fb4ad);--line:light-dark(#d3ddd8,#2b423c);--cell:light-dark(#f3f7f5,#132a24);--acc:light-dark(#00463c,#9fe0c4);--okbg:light-dark(#00463c,#2c8f74);--mono:'JetBrains Mono',ui-monospace,Consolas,monospace;--d:.5s}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:'Inter Tight',Inter,sans-serif;font-weight:700;line-height:1.05;margin:0}
+button,select{font:inherit;color:inherit}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--g);color:#fff;padding:40px 16px 56px}
+.top .in{max-width:1240px;margin:0 auto}
+.top h1{font-size:clamp(32px,5vw,50px);max-width:20ch}
+.top p{color:var(--lime);margin:14px 0 0;max-width:62ch;font-size:17px}
+.map{max-width:1240px;margin:34px auto 0;position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(190px,240px) minmax(0,1fr);gap:16px 72px;align-items:center}
+#wires{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.root{grid-column:2;grid-row:1/5;position:relative;background:var(--lime);color:var(--g);border-radius:22px;padding:26px 20px;text-align:center}
+.root h2{font-size:28px}
+.root p{margin:10px 0 0;color:#0f2622;font-size:15px;line-height:1.4}
+.card{position:relative;background:#0b5a4d;border:1px solid #2d7a6c;border-radius:16px;padding:14px 16px;color:#fff}
+.card.l{grid-column:1}.card.r{grid-column:3}
+.card h3{font-size:20px;color:var(--lime)}
+.card p{margin:6px 0 0;font-size:15px;line-height:1.45;color:#e9f3ef}
+.card .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.big{background:var(--lime);color:#0f2622;border-radius:999px;padding:3px 10px;font:600 13px/1.4 var(--mono)}
+.go{min-height:44px;border:0;border-radius:999px;background:var(--coral);color:#1d0a05;font-weight:700;padding:0 16px;cursor:pointer}
+.go:hover{filter:brightness(1.06)}
+@media(max-width:860px){
+.map{display:flex;flex-direction:column;gap:12px;padding-left:24px}
+.map::before{content:'';position:absolute;left:9px;top:30px;bottom:30px;width:2px;background:#e6f5c866}
+.root{margin-left:-24px}
+.card::before{content:'';position:absolute;left:-15px;top:26px;width:15px;height:2px;background:#e6f5c866}
+#wires{display:none}}
+</style>
+<header class="top">
+<div class="in">
+<h1>Buổi 06: 7 giải thuật và tư duy bộ nhớ cho Data Engineering</h1>
+<p>Mỗi nhánh là một khối kiến thức lớn, kèm dấu hiệu nhận diện và độ phức tạp mục tiêu. Bấm “Xem mô phỏng” để chạy thuật toán từng bước trên dữ liệu của bài thực hành.</p>
+<div class="map" id="map">
+<svg id="wires" aria-hidden="true"></svg>
+<div class="root" id="root"><h2>Buổi 06</h2><p>Cấu trúc dữ liệu, giải thuật và xử lý luồng tối ưu RAM</p></div>
+<div class="card l" style="grid-row:1"><h3>Hàm def và Scope</h3><p>Gói mỗi giải thuật vào hàm để cô lập biến và dễ test ca biên. Bẫy: tham số mặc định <code>buf=[]</code>, phải dùng <code>buf=None</code>.</p><div class="row"><span class="big">Nền tảng</span></div></div>
+<div class="card l" style="grid-row:2"><h3>Hash Map và Hash Set</h3><p>Tra cứu theo mã, nối 2 bảng, đếm tần suất, lọc trùng và blacklist.</p><div class="row"><span class="big">O(N) · RAM O(U)</span><button class="go" data-a="0">Xem mô phỏng</button></div></div>
+<div class="card l" style="grid-row:3"><h3>Heap và Priority Queue</h3><p>Lấy Top-K khi K rất nhỏ so với N, trộn K luồng đã sắp xếp.</p><div class="row"><span class="big">O(N log K) · RAM O(K)</span><button class="go" data-a="1">Xem mô phỏng</button></div></div>
+<div class="card l" style="grid-row:4"><h3>Sorting đa tiêu chí</h3><p>Xếp hạng bằng khóa tuple, phá hòa bằng tiêu chí phụ, lọc trước rồi mới sort.</p><div class="row"><span class="big">O(N log N)</span><button class="go" data-a="2">Xem mô phỏng</button></div></div>
+<div class="card r" style="grid-row:1"><h3>Two Pointers</h3><p>Dữ liệu đã sắp xếp, đối soát 2 danh sách, Sort-Merge Join.</p><div class="row"><span class="big">O(N + M) · RAM O(1)</span><button class="go" data-a="3">Xem mô phỏng</button></div></div>
+<div class="card r" style="grid-row:2"><h3>Sliding Window</h3><p>Đoạn liên tiếp, cửa sổ thời gian, trung bình trượt, rate limit.</p><div class="row"><span class="big">O(N) · RAM O(1)</span><button class="go" data-a="4">Xem mô phỏng</button></div></div>
+<div class="card r" style="grid-row:3"><h3>Merge Intervals</h3><p>Danh sách khoảng [start, end] chồng lấn: gộp phiên, tính downtime.</p><div class="row"><span class="big">O(N log N)</span><button class="go" data-a="5">Xem mô phỏng</button></div></div>
+<div class="card r" style="grid-row:4"><h3>Generator và Chunking</h3><p>Dữ liệu lớn hơn RAM: <code>yield</code> từng dòng, gom lô B dòng để ghi DB.</p><div class="row"><span class="big">RAM O(1) / O(B)</span><button class="go" data-a="6">Xem mô phỏng</button></div></div>
+</div>
+</div>
+</header>
+
+<style>
+.viz{max-width:1240px;margin:0 auto;padding:44px 16px 56px}
+.viz h2{font-size:clamp(30px,4vw,40px)}
+.lead{color:var(--mut);margin:10px 0 0;max-width:70ch}
+.tabs{display:flex;gap:8px;margin:22px 0 18px;padding-bottom:4px}
+.tabs button{flex:none;min-height:44px;padding:0 16px;border-radius:999px;border:1.5px solid var(--line);background:none;cursor:pointer;font-weight:600}
+.tabs button[aria-selected=true]{background:var(--g);border-color:var(--g);color:#fff}
+.vgrid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:22px;align-items:start}
+@media(max-width:940px){.vgrid{grid-template-columns:minmax(0,1fr)}}
+.panel{border:1.5px solid var(--line);border-radius:18px;padding:18px}
+.panel h3{font-size:24px}
+.desc{margin:6px 0 0;color:var(--mut);font-size:15px}
+.msg{margin:14px 0 0;background:var(--cell);border-radius:12px;padding:12px 14px;min-height:76px;font-size:16px}
+.msg b{color:var(--acc)}
+.ctrl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px}
+.ctrl button{min-height:44px;min-width:44px;padding:0 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);cursor:pointer;font-weight:600}
+.ctrl button:disabled{opacity:.4;cursor:default}
+.ctrl #play{background:var(--coral);border-color:var(--coral);color:#1d0a05;min-width:96px}
+.ctrl select{min-height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);padding:0 10px;font-size:16px}
+.ctrl .cnt{margin-left:auto;font:600 14px var(--mono);color:var(--mut)}
+#scrub{width:100%;margin-top:12px;accent-color:var(--coral);height:28px}
+.side h3{font-size:18px;margin-bottom:8px}
+pre{margin:0;background:var(--cell);border-radius:12px;padding:10px 0;font:13px/1.65 var(--mono)}
+.ln{display:block;padding:0 12px;white-space:pre;transition:background-color .25s}
+.ln.on{background:var(--lime);color:#0f2622;font-weight:600}
+.vars{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px;margin:0 0 18px;font-size:14px}
+.vars dt{font-family:var(--mono);color:var(--mut)}
+.vars dd{margin:0;font-family:var(--mono);font-weight:600;overflow-wrap:anywhere}
+.foot{color:var(--mut);font-size:14px;margin-top:18px}
+</style>
+<style>
+.stage{position:relative;margin-top:18px}
+.stage svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;z-index:0}
+.stage line{stroke:var(--line);stroke-width:2.5}
+.it{position:absolute;z-index:2;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;overflow:hidden;white-space:nowrap;border-radius:10px;border:1.5px solid var(--line);background:var(--cell);color:var(--ink);font-size:13px;line-height:1.2;padding:2px 4px;transition:left var(--d),top var(--d),width var(--d),height var(--d),background-color .3s,border-color .3s,color .3s,opacity .35s,transform .35s,box-shadow .3s}
+.it b{font-weight:700;font-size:14px;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.it small{font-size:13px;opacity:.85;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.hi{background:var(--lime);border-color:var(--g);color:#0f2622;transform:translateY(-3px);box-shadow:0 8px 16px -8px #00463c99}
+.ok{background:var(--okbg);border-color:var(--okbg);color:#fff}
+.bad{background:var(--coral);border-color:var(--coral);color:#1d0a05}
+.soft{opacity:.5}.muted{opacity:.32}
+.lbl,.tick,.ptr{border:0;background:none;padding:0}
+.lbl{align-items:flex-start;color:var(--mut);font-size:13px}
+.lbl b{font-weight:600;font-size:13px}
+.tick{color:var(--mut)}.tick b{font-weight:400;font-size:13px}
+.ptr{color:var(--acc)}.ptr b{font-size:14px}
+.node{border-radius:999px}
+.mono b{font-family:var(--mono);font-weight:600;font-size:13px}
+.win{z-index:1;background:none;border:3px solid var(--acc);border-radius:14px}
+.win.viol{border-color:var(--coral);background:#ff6f591f}
+.zone{z-index:0;background:none;border:2px dashed var(--line);justify-content:flex-start;padding-top:8px;white-space:normal}
+.zone b{font-size:13px;font-weight:600;color:var(--mut)}
+.bar{background:var(--lime);border-color:var(--g);color:#0f2622;align-items:flex-start;padding-left:6px}
+.thin{overflow:visible}.thin b{position:absolute;left:calc(100% + 6px);top:50%;transform:translateY(-50%);color:var(--ink);overflow:visible}
+.axis{border:0;border-radius:0;padding:0;background:var(--line)}
+.enter{animation:pop .45s}
+.leave{opacity:0;transform:scale(.75)}
+@keyframes pop{from{opacity:0;transform:scale(.6)}}
+</style>
+<section class="viz" id="viz">
+<h2>Mô phỏng từng bước</h2>
+<p class="lead">Chọn thuật toán, bấm Chạy hoặc đi từng bước bằng nút Lùi và Tới (phím ← → và phím cách cũng dùng được). Dòng code đang chạy sáng lên ở bên phải.</p>
+<div class="tabs scroll" id="tabs" role="tablist"></div>
+<div class="vgrid">
+<div class="panel">
+<h3 id="vtitle"></h3>
+<p class="desc" id="vdesc"></p>
+<div class="stage" id="stage"></div>
+<div class="msg" id="msg" aria-live="polite"></div>
+<div class="ctrl">
+<button id="first" aria-label="Về bước đầu">⏮</button>
+<button id="prev">◀ Lùi</button>
+<button id="play">▶ Chạy</button>
+<button id="next">Tới ▶</button>
+<select id="speed" aria-label="Tốc độ"><option value="1700">Chậm</option><option value="1050" selected>Vừa</option><option value="600">Nhanh</option></select>
+<span class="cnt" id="cnt"></span>
+</div>
+<input type="range" id="scrub" min="0" max="0" value="0" aria-label="Kéo tới bước">
+</div>
+<div class="side panel">
+<h3>Biến đang theo dõi</h3>
+<dl class="vars" id="vars"></dl>
+<h3>Code Python</h3>
+<pre id="code"></pre>
+</div>
+</div>
+<p class="foot">Dữ liệu mô phỏng lấy từ các bài thực hành trong slide. Riêng bài Generator dùng 12 đơn và lô 3 đơn cho dễ nhìn (slide dùng 100.000 đơn, lô 1.000).</p>
+</section>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>n.toLocaleString('vi-VN');
+const W=(n,g=1.5)=>(100-g*(n-1))/n,X=(i,n,g=1.5)=>i*(W(n,g)+g);
+
+/* ---------- 1. Hash Map / Set ---------- */
+const hashAlgo={name:'Hash Map / Set',title:'Hash Join và lọc blacklist',H:326,
+desc:'Thực hành 1: lập dict user_tier và set bl_set, rồi duyệt events đúng 1 lượt. Mỗi lần tra cứu chỉ tốn O(1).',
+code:['def summarize_valid_events(users, events, blacklist_ips):','    user_tier = {u["uid"]: u["tier"] for u in users}','    bl_set = set(blacklist_ips)','    tier_rev, tier_users, skipped = {}, {}, 0','    for ev in events:','        if ev["ip"] in bl_set:','            skipped += 1; continue','        tier = user_tier.get(ev["uid"])','        if tier is None:','            skipped += 1; continue','        tier_rev[tier] = tier_rev.get(tier, 0) + ev["amount"]','        tier_users.setdefault(tier, set()).add(ev["uid"])','    tier_cnt = {t: len(s) for t, s in tier_users.items()}','    return tier_rev, tier_cnt, skipped'],
+build(){
+const users=[['U1','GOLD'],['U2','SILVER'],['U3','GOLD'],['U4','SILVER']];
+const ev=[['U1','10.0.0.1',500000],['U1','10.0.0.1',300000],['U2','10.0.0.9',900000],['U3','10.0.0.2',400000],['U9','10.0.0.3',200000],['U4','10.0.0.4',600000]];
+const bl=['10.0.0.9','10.0.0.8'];
+let dn=0,bon=false,cur=-1,st={},hd=null,hb=null,fl=null,sk=0;const rev={},tu={},fr=[];
+const scene=()=>{const it=[{k:'l1',x:0,y:0,w:46,h:20,c:'lbl',t:'events (duyệt 1 lượt)'},{k:'l2',x:52,y:0,w:48,h:20,c:'lbl',t:'user_tier (dict)'},{k:'l3',x:52,y:122,w:48,h:20,c:'lbl',t:'bl_set (set)'},{k:'l4',x:52,y:214,w:48,h:20,c:'lbl',t:'tier_rev và số user'}];
+ev.forEach((e,i)=>it.push({k:'e'+i,x:0,y:24+i*50,w:46,h:44,c:i===cur?(st[i]||'hi'):(st[i]?st[i]+' soft':'cell'),t:`${e[0]} · ${fmt(e[2])}`,s:'ip '+e[1]}));
+users.slice(0,dn).forEach((u,j)=>it.push({k:'d'+j,x:52+(j%2)*25,y:24+Math.floor(j/2)*48,w:23,h:42,c:hd===u[0]?'hi':'cell',t:u[0],s:u[1]}));
+if(bon)bl.forEach((b,j)=>it.push({k:'b'+j,x:52+j*25,y:146,w:23,h:42,c:hb===b?'bad':'cell',t:b}));
+Object.keys(rev).forEach((t,j)=>it.push({k:'t'+t,x:52+j*25,y:238,w:23,h:64,c:fl===t?'ok':'cell',t,s:fmt(rev[t])+'\n'+tu[t].size+' user'}));
+return it};
+const vars=()=>{const ks=Object.keys(rev);return[['skipped',sk],['tier_rev',ks.length?ks.map(t=>t+': '+fmt(rev[t])).join(', '):'{}'],['tier_cnt',ks.length?ks.map(t=>t+': '+tu[t].size).join(', '):'{}']]};
+const snap=(m,l)=>fr.push({items:scene(),msg:m,line:l,vars:vars()});
+snap('Bắt đầu: có 6 sự kiện cần xử lý, chưa có bảng băm nào.',0);
+users.forEach((u,j)=>{dn=j+1;hd=u[0];snap(`Lập dict: user_tier["${u[0]}"] = "${u[1]}". Mỗi lần thêm tốn O(1), cả bảng tốn O(U).`,1)});
+hd=null;bon=true;snap('Đổi blacklist_ips thành set, để mỗi lần kiểm tra "ip in bl_set" chỉ tốn O(1).',2);
+ev.forEach((e,i)=>{cur=i;fl=null;hd=null;hb=null;snap(`Xét sự kiện ${i+1}: uid ${e[0]}, ip ${e[1]}. Kiểm tra blacklist trước.`,5);
+if(bl.includes(e[1])){hb=e[1];st[i]='bad';sk++;snap(`ip ${e[1]} có trong bl_set → bỏ sự kiện, skipped = ${sk}.`,6);return}
+const u=users.find(x=>x[0]===e[0]);
+if(!u){st[i]='bad';sk++;snap(`ip sạch. Nhưng user_tier.get("${e[0]}") trả về None → uid không tồn tại, skipped = ${sk}.`,9);return}
+hd=u[0];const t=u[1];const had=tu[t]&&tu[t].has(e[0]);rev[t]=(rev[t]||0)+e[2];(tu[t]||(tu[t]=new Set())).add(e[0]);fl=t;st[i]='ok';
+snap(`ip sạch. user_tier.get("${e[0]}") = "${t}" → cộng ${fmt(e[2])} vào tier_rev["${t}"].${had?` ${e[0]} đã có trong set nên số user ${t} không tăng.`:''}`,10)});
+cur=-1;fl=null;hd=null;snap('Xong: tier_rev = {GOLD: 1.200.000, SILVER: 600.000}, tier_cnt = {GOLD: 2, SILVER: 1}, skipped = 2. Tổng chi phí O(U + E + B) thay vì vòng lặp lồng O(E × U).',12);
+return fr}};
+
+/* ---------- 2. Heap ---------- */
+const heapAlgo={name:'Heap Top-K',title:'Min-Heap giữ Top-3 doanh thu',H:356,
+desc:'Thực hành 2: duyệt luồng 8 sản phẩm, heap chỉ giữ tối đa 3 phần tử. Đỉnh h[0] là phần tử nhỏ nhất trong Top-3 hiện tại.',
+code:['def top_k_products(stream, k):','    if k <= 0: return []','    min_heap = []','    for sku, rev in stream:','        if len(min_heap) < k:','            heapq.heappush(min_heap, (rev, sku))','        elif rev > min_heap[0][0]:','            heapq.heapreplace(min_heap, (rev, sku))','    return sorted(min_heap, key=lambda x: (-x[0], x[1]))'],
+build(){
+const S=[['SP01',420],['SP02',950],['SP03',310],['SP04',870],['SP05',1200],['SP06',640],['SP07',980],['SP08',510]];
+const pos=[[39,118],[14,202],[64,202]];
+let h=[],cur=-1,done={},hl=new Set(),nw=null,fin=false;const fr=[];
+const idx=s=>S.findIndex(x=>x[0]===s);
+const less=(a,b)=>a[1]<b[1]||(a[1]===b[1]&&a[0]<b[0]);
+const scene=()=>{const it=[{k:'l1',x:0,y:0,w:100,h:20,c:'lbl',t:'sales_stream (đọc lần lượt)'},{k:'l2',x:0,y:94,w:100,h:20,c:'lbl',t:'Min-Heap, k = 3'},{k:'l3',x:0,y:272,w:100,h:20,c:'lbl',t:fin?'sorted(min_heap, key=(-rev, sku)) → Top-3':'mảng h (list thật trong bộ nhớ)'}];
+S.forEach((e,i)=>it.push({k:'s'+i,x:X(i,8),y:22,w:W(8),h:50,c:i===cur?'hi':(done[i]||'cell'),t:e[0],s:e[1]}));
+h.forEach((e,j)=>{const f={x:X(idx(e[0]),8),y:22};it.push({k:'n'+e[0],x:pos[j][0],y:pos[j][1],w:22,h:56,c:'node '+(hl.has(e[0])?'hi':nw===e[0]?'ok':''),t:e[0],s:e[1],f})});
+const arr=fin?[...h].sort((a,b)=>b[1]-a[1]||(a[0]<b[0]?-1:1)):h;
+arr.forEach((e,j)=>it.push({k:'a'+e[0],x:13+j*25,y:296,w:23,h:50,c:fin?'ok':(hl.has(e[0])?'hi':'cell'),t:e[1],s:`${e[0]}${!fin&&j===0?' · h[0]':''}`,f:{x:X(idx(e[0]),8),y:22}}));
+return it};
+const edges=()=>{const e=[];if(h.length>1)e.push([50,174,25,202]);if(h.length>2)e.push([50,174,75,202]);return e};
+const vars=()=>[['len(min_heap)',h.length],['h[0] (đỉnh)',h[0]?`(${h[0][1]}, '${h[0][0]}')`:'—']];
+const snap=(m,l)=>fr.push({items:scene(),edges:edges(),msg:m,line:l,vars:vars()});
+snap('Heap rỗng. Duyệt luồng từng phần tử, không sort toàn bộ 8 phần tử.',2);
+S.forEach(([sku,rev],i)=>{cur=i;hl=new Set();nw=null;
+if(h.length<3){h.push([sku,rev]);nw=sku;snap(`Đọc (${sku}, ${rev}). Heap chưa đủ 3 phần tử → heappush, thêm vào cuối.`,5);
+let c=h.length-1;while(c>0){const p=(c-1)>>1;hl=new Set([h[c][0],h[p][0]]);nw=null;
+if(less(h[c],h[p])){snap(`Vun lên: ${h[c][1]} < cha ${h[p][1]} → đổi chỗ để giá trị nhỏ nhất nổi lên đỉnh.`,5);[h[c],h[p]]=[h[p],h[c]];c=p;snap(`Đã đổi. Đỉnh bây giờ là ${h[0][1]}.`,5)}
+else{snap(`${h[c][1]} ≥ cha ${h[p][1]} → đúng vị trí, dừng.`,5);break}}
+done[i]='ok soft'}
+else if(rev>h[0][1]){hl=new Set([h[0][0]]);snap(`Đọc (${sku}, ${rev}). Heap đã đủ 3. So với đỉnh h[0] = ${h[0][1]}: ${rev} > ${h[0][1]} → lọt Top-3.`,6);
+const out=h[0][0];done[idx(out)]='bad soft';h[0]=[sku,rev];nw=sku;hl=new Set();snap(`heapreplace: ${out} bị đẩy ra, ${sku} vào đỉnh. Chỉ tốn O(log K).`,7);
+let c=0;for(;;){const l=2*c+1,r=2*c+2;let m=c;if(l<h.length&&less(h[l],h[m]))m=l;if(r<h.length&&less(h[r],h[m]))m=r;
+if(m===c){if(l<h.length){hl=new Set([h[c][0]]);nw=null;snap(`${h[c][1]} đã nhỏ hơn các con → dừng vun xuống.`,7)}break}
+hl=new Set([h[c][0],h[m][0]]);nw=null;snap(`Vun xuống: ${h[c][1]} lớn hơn con ${h[m][1]} → đổi với con nhỏ hơn.`,7);[h[c],h[m]]=[h[m],h[c]];c=m;hl=new Set();snap(`Đã đổi. Đỉnh mới là ${h[0][1]}.`,7)}
+done[i]='ok soft'}
+else{hl=new Set([h[0][0]]);done[i]='bad soft';snap(`Đọc (${sku}, ${rev}). ${rev} ≤ đỉnh ${h[0][1]} → không lọt Top-3, bỏ qua mà không đụng tới heap.`,6)}});
+cur=-1;hl=new Set();nw=null;fin=true;snap('Hết luồng. Heap giữ đúng 3 phần tử lớn nhất. Sắp 3 phần tử giảm dần → [(1200, SP05), (980, SP07), (950, SP02)]. Time O(N log K), RAM O(K).',8);
+return fr}};
+
+/* ---------- 3. Sorting ---------- */
+const sortAlgo={name:'Sorting',title:'Lọc trước, sort sau bằng khóa tuple',H:312,
+desc:'Thực hành 3: giữ job FAILED, xếp priority tăng, duration giảm, id A→Z. Phần sắp xếp minh hoạ bằng sắp xếp chèn để thấy rõ cách so khóa tuple; Python thật dùng Timsort.',
+code:['def rank_failed_jobs(jobs):','    # Bước 1: lọc trước, O(N)','    failed = [j for j in jobs if j["status"] == "FAILED"]','    # Bước 2: sort chỉ trên F job, O(F log F)','    return sorted(','        failed,','        key=lambda j: (j["priority"], -j["duration"], j["id"]),','    )'],
+build(){
+const J=[['J04',2,180,'FAILED'],['J01',1,90,'OK'],['J03',1,240,'FAILED'],['J02',1,240,'FAILED'],['J05',1,120,'FAILED'],['J06',3,400,'FAILED']].map(([id,p,d,s])=>({id,p,d,s}));
+let arr=[...J],cls={},key=false;const fr=[];
+const tup=j=>`(${j.p}, ${-j.d}, '${j.id}')`;
+const scene=()=>arr.flatMap((j,i)=>{const c=cls[j.id]||'cell';const r=[{k:'r'+j.id,x:0,y:i*52,w:key?56:100,h:44,c,t:`${j.id} · ${j.s}`,s:`priority ${j.p} · duration ${j.d}`}];if(key)r.push({k:'k'+j.id,x:58,y:i*52,w:42,h:44,c:c+' mono',t:tup(j)});return r});
+const vars=()=>[['số job',arr.length],['thứ tự',arr.map(j=>j.id).join(', ')]];
+const snap=(m,l)=>fr.push({items:scene(),msg:m,line:l,vars:vars()});
+snap('Danh sách jobs gốc có 6 job, chưa sắp xếp.',0);
+cls.J01='bad';snap('Bước 1: J01 có status OK → loại. Lọc trước khi sort giống viết WHERE trước ORDER BY.',2);
+arr=arr.filter(j=>j.s==='FAILED');cls={};snap('Còn 5 job FAILED. Ta chỉ tốn công sắp xếp trên 5 job này.',2);
+key=true;snap('Bước 2: mỗi job có khóa tuple (priority, -duration, id). Đảo dấu duration để số lớn đứng trước.',6);
+const why=(a,b)=>a.p!==b.p?`phần tử 0: ${a.p} ${a.p<b.p?'<':'>'} ${b.p}`:a.d!==b.d?`phần tử 0 bằng nhau (${a.p}), xét phần tử 1: ${-a.d} ${-a.d<-b.d?'<':'>'} ${-b.d}`:`hai phần tử đầu bằng nhau, xét id: '${a.id}' ${a.id<b.id?'<':'>'} '${b.id}'`;
+const lt=(a,b)=>a.p!==b.p?a.p<b.p:a.d!==b.d?a.d>b.d:a.id<b.id;
+for(let i=1;i<arr.length;i++){let j=i;const cur=arr[i];
+while(j>0){const o=arr[j-1];cls={[cur.id]:'hi',[o.id]:'hi'};
+if(lt(cur,o)){snap(`So ${tup(cur)} với ${tup(o)}: ${why(cur,o)} → ${cur.id} phải đứng trước ${o.id}.`,6);[arr[j-1],arr[j]]=[arr[j],arr[j-1]];j--;cls={[cur.id]:'hi'};snap(`${cur.id} chuyển lên trên ${o.id}.`,6)}
+else{snap(`So ${tup(cur)} với ${tup(o)}: ${why(cur,o)} → ${cur.id} giữ nguyên vị trí.`,6);break}}}
+cls={};arr.forEach(j=>cls[j.id]='ok');snap('Kết quả: J02, J03, J05, J04, J06. Danh sách jobs gốc không đổi vì sorted() trả về list mới.',4);
+return fr}};
+
+/* ---------- 4. Two Pointers ---------- */
+const tpAlgo={name:'Two Pointers',title:'Đối soát 2 danh sách đã sắp',H:366,
+desc:'Thực hành 4: con trỏ i chạy trên app_orders, j chạy trên bank_orders. Mỗi bước chỉ tiến con trỏ đang trỏ vào giá trị nhỏ hơn.',
+code:['def reconcile_sorted(a, b):','    i = j = 0','    matched, only_a, only_b = [], [], []','    while i < len(a) and j < len(b):','        if a[i] == b[j]:','            matched.append(a[i]); i += 1; j += 1','        elif a[i] < b[j]:','            only_a.append(a[i]); i += 1','        else:','            only_b.append(b[j]); j += 1','    only_a.extend(a[i:])','    only_b.extend(b[j:])','    return matched, only_a, only_b'],
+build(){
+const A=['O01','O02','O04','O05','O08','O09'],B=['O02','O03','O05','O06','O08','O10'];
+let i=0,j=0,ca={},cb={},cmp=false;const out={m:[],a:[],b:[]},fr=[];
+const rows={m:[205,'matched','ok'],a:[260,'only_app','bad'],b:[315,'only_bank','bad']};
+const scene=()=>{const it=[{k:'la',x:0,y:0,w:100,h:20,c:'lbl',t:'app_orders (hàng trên) · bank_orders (hàng dưới)'}];
+A.forEach((v,n)=>it.push({k:'a'+n,x:X(n,6),y:52,w:W(6),h:46,c:cmp&&n===i?'hi':(ca[n]||(n<i?'muted':'cell')),t:v,s:'a['+n+']'}));
+B.forEach((v,n)=>it.push({k:'b'+n,x:X(n,6),y:112,w:W(6),h:46,c:cmp&&n===j?'hi':(cb[n]||(n<j?'muted':'cell')),t:v,s:'b['+n+']'}));
+it.push({k:'pi',x:X(Math.min(i,5),6),y:26,w:W(6),h:22,c:'ptr',t:i<6?'i ▼':'i hết'});
+it.push({k:'pj',x:X(Math.min(j,5),6),y:162,w:W(6),h:22,c:'ptr',t:j<6?'▲ j':'j hết'});
+for(const r in rows){const [y,name,c]=rows[r];it.push({k:'lr'+r,x:0,y,w:26,h:44,c:'lbl',t:name});out[r].forEach((o,n)=>it.push({k:'o'+r+o.v,x:28+n*24,y,w:22.5,h:44,c,t:o.v,f:{x:X(o.n,6),y:o.src}}))}
+return it};
+const vars=()=>[['i',i],['j',j],['matched',out.m.map(o=>o.v).join(', ')||'[]'],['only_app',out.a.map(o=>o.v).join(', ')||'[]'],['only_bank',out.b.map(o=>o.v).join(', ')||'[]']];
+const snap=(m,l)=>fr.push({items:scene(),msg:m,line:l,vars:vars()});
+snap('Cả hai danh sách đã sắp tăng dần. Đặt i = 0, j = 0.',1);
+while(i<6&&j<6){const a=A[i],b=B[j];cmp=true;
+if(a===b){snap(`So a[i] = ${a} với b[j] = ${b}: bằng nhau → khớp.`,4);cmp=false;ca[i]='ok soft';cb[j]='ok soft';out.m.push({v:a,n:i,src:52});i++;j++;snap(`matched thêm ${a}. Cả i và j cùng tiến.`,5)}
+else if(a<b){snap(`So ${a} với ${b}: ${a} < ${b}, mà bank đã sắp tăng dần nên ${a} chắc chắn không có bên bank.`,6);cmp=false;ca[i]='bad soft';out.a.push({v:a,n:i,src:52});i++;snap(`only_app thêm ${a}. Chỉ i tiến.`,7)}
+else{snap(`So ${a} với ${b}: ${a} > ${b}, nên ${b} chắc chắn không có bên app.`,8);cmp=false;cb[j]='bad soft';out.b.push({v:b,n:j,src:112});j++;snap(`only_bank thêm ${b}. Chỉ j tiến.`,9)}}
+if(i<6){const rest=A.slice(i);for(;i<6;i++){ca[i]='bad soft';out.a.push({v:A[i],n:i,src:52})}snap(`bank đã hết. Vét phần dư của app: only_a.extend(a[i:]) → thêm ${rest.join(', ')}.`,10)}
+if(j<6){const rest=B.slice(j);for(;j<6;j++){cb[j]='bad soft';out.b.push({v:B[j],n:j,src:112})}snap(`app đã hết (i = 6). Vét phần dư của bank: only_b.extend(b[j:]) → thêm ${rest.join(', ')}.`,11)}
+snap('Xong trong 1 lượt. Mỗi vòng tăng i hoặc j nên tối đa N + M bước, RAM phụ chỉ là 2 số nguyên.',12);
+return fr}};
+
+/* ---------- 5. Sliding Window ---------- */
+const swAlgo={name:'Sliding Window',title:'Cửa sổ co giãn tìm đỉnh lưu lượng',H:204,
+desc:'Thực hành 5: tìm nhiều request nhất trong khoảng dài tối đa 5 giây. right luôn mở rộng; khi ts[right] − ts[left] > 5 thì đẩy left lên.',
+code:['def max_requests_in_window(ts, window_sec):','    if not ts: return (0, None, None)','    left = best_cnt = 0; best_start = best_end = ts[0]','    for right in range(len(ts)):','        while ts[right] - ts[left] > window_sec:','            left += 1','        cnt = right - left + 1','        if cnt > best_cnt:','            best_cnt = cnt','            best_start, best_end = ts[left], ts[right]','    return (best_cnt, best_start, best_end)'],
+build(){
+const ts=[1,2,4,10,11,12,13,25],WS=5;
+let l=0,r=-1,viol=false,best=0,bs=null,be=null,cnt=0,flash=false;const fr=[];
+const scene=()=>{const it=[];
+ts.forEach((v,i)=>it.push({k:'c'+i,x:X(i,8),y:36,w:W(8),h:46,c:r>=0&&i>=l&&i<=r?'hi':(i<l?'muted':'cell'),t:v,s:'['+i+']'}));
+if(r>=0){it.push({k:'win',x:X(l,8)-.7,y:26,w:X(r,8)+W(8)-X(l,8)+1.4,h:66,c:viol?'win viol':'win'});it.push({k:'pr',x:X(r,8)-2,y:0,w:W(8)+4,h:22,c:'ptr',t:'right ▼'})}
+it.push({k:'pl',x:X(l,8)-2,y:98,w:W(8)+4,h:22,c:'ptr',t:'▲ left'});
+it.push({k:'best',x:0,y:140,w:100,h:58,c:flash?'ok':'cell',t:best?`Kỷ lục: ${best} request, từ giây ${bs} đến ${be}`:'Chưa có kỷ lục',s:r>=0?`Cửa sổ hiện tại: ${cnt} request`:''});
+return it};
+const vars=()=>[['left',l],['right',r<0?'—':r],['cnt',cnt],['best_cnt',best],['best',bs===null?'—':`[${bs}, ${be}]`]];
+const snap=(m,ln)=>fr.push({items:scene(),msg:m,line:ln,vars:vars()});
+snap('Các mốc thời gian (giây) đã sắp tăng dần. left = 0, chưa có cửa sổ.',2);
+for(r=0;r<ts.length;r++){flash=false;viol=false;cnt=r-l+1;snap(`right = ${r}: thêm mốc ${ts[r]} vào cửa sổ.`,3);
+while(ts[r]-ts[l]>WS){viol=true;snap(`${ts[r]} − ${ts[l]} = ${ts[r]-ts[l]} > 5 → cửa sổ quá dài, đẩy left lên.`,4);l++;cnt=r-l+1;viol=false;snap(`left = ${l}. Cửa sổ còn [${ts[l]} … ${ts[r]}].`,5)}
+cnt=r-l+1;if(cnt>best){best=cnt;bs=ts[l];be=ts[r];flash=true;snap(`Hợp lệ: ${ts[r]} − ${ts[l]} = ${ts[r]-ts[l]} ≤ 5, cnt = ${cnt} → kỷ lục mới.`,9)}
+else snap(`Hợp lệ: ${ts[r]} − ${ts[l]} = ${ts[r]-ts[l]} ≤ 5, cnt = ${cnt}, chưa vượt kỷ lục ${best}.`,7)}
+l=ts.indexOf(bs);r=ts.indexOf(be);cnt=best;flash=true;snap('Kết quả (4, 10, 13). left chỉ tăng, không bao giờ lùi, nên tổng số lượt while không quá N → vẫn là O(N).',10);
+return fr}};
+
+/* ---------- 6. Merge Intervals ---------- */
+const miAlgo={name:'Merge Intervals',title:'Gộp phiên đăng nhập chồng lấn',H:312,
+desc:'Thực hành 6: trục ngang là phút. Sắp các phiên theo điểm đầu, rồi quét một lượt: chồng lấn hoặc chạm biên thì kéo dài, tách rời thì mở khoảng mới.',
+code:['def merge_and_total_minutes(sessions):','    if not sessions:','        return [], 0','    ordered = sorted(sessions, key=lambda x: x[0])','    merged = [list(ordered[0])]','    for s, e in ordered[1:]:','        if s <= merged[-1][1]:','            if e > merged[-1][1]:','                merged[-1][1] = e','        else:','            merged.append([s, e])','    total_min = sum(e - s for s, e in merged)','    return [tuple(x) for x in merged], total_min'],
+build(){
+const S=[[10,14],[2,6],[4,5],[6,9],[18,22],[20,25]],T=26,px=v=>v/T*100;
+let lane=S.map((_,i)=>i),cur=-1,done={},M=[],fl=-1;const fr=[];
+const scene=()=>{const it=[];[0,5,10,15,20,25].forEach(v=>it.push({k:'t'+v,x:px(v)-3,y:0,w:6,h:18,c:'tick',t:v}));
+it.push({k:'ax',x:0,y:22,w:100,h:2,c:'axis'});
+S.forEach(([s,e],i)=>{const y=32+lane.indexOf(i)*34;it.push({k:'iv'+i,x:px(s),y,w:px(e-s),h:26,c:'bar'+(e-s<3?' thin':'')+(i===cur?' hi':done[i]?' soft':''),t:`(${s}, ${e})`})});
+it.push({k:'lm',x:0,y:242,w:60,h:20,c:'lbl',t:'merged'});
+M.forEach((m,n)=>it.push({k:'m'+n,x:px(m[0]),y:266,w:px(m[1]-m[0]),h:34,c:'ok'+(fl===n?' hi':''),t:`(${m[0]}, ${m[1]})`,f:{x:px(m[0]),y:32+lane.indexOf(m.src)*34}}));
+return it};
+const vars=()=>[['merged',M.length?M.map(m=>`(${m[0]}, ${m[1]})`).join(', '):'[]'],['merged[-1][1]',M.length?M[M.length-1][1]:'—'],['tổng phút',M.reduce((a,m)=>a+m[1]-m[0],0)]];
+const snap=(m,l)=>fr.push({items:scene(),msg:m,line:l,vars:vars()});
+snap('Dữ liệu thô: 6 phiên, nhiều phiên chồng lên nhau. Cộng thẳng độ dài sẽ ra 25 phút vì tính đúp.',0);
+lane=S.map((_,i)=>i).sort((a,b)=>S[a][0]-S[b][0]);snap('Bước 1: sắp theo điểm bắt đầu, tốn O(N log N). Các phiên đổi hàng theo thứ tự mới.',3);
+const o=lane;cur=o[0];M.push([S[o[0]][0],S[o[0]][1]]);M[0].src=o[0];fl=0;snap(`Lấy (${S[o[0]][0]}, ${S[o[0]][1]}) làm khoảng gộp đầu tiên.`,4);done[o[0]]=1;
+for(let k=1;k<o.length;k++){const i=o[k],[s,e]=S[i],last=M[M.length-1],pe=last[1];cur=i;fl=-1;
+if(s<=pe){fl=M.length-1;if(e>pe){last[1]=e;snap(`(${s}, ${e}): ${s} ≤ ${pe} → ${s===pe?'chạm biên':'chồng lấn'}. Kéo dài điểm cuối lên ${e}.`,8)}
+else snap(`(${s}, ${e}): ${s} ≤ ${pe} → nằm lọt bên trong. ${e} ≤ ${pe} nên giữ nguyên ${pe} (đây là lý do cần max).`,7)}
+else{const m=[s,e];m.src=i;M.push(m);fl=M.length-1;snap(`(${s}, ${e}): ${s} > ${pe} → tách rời, mở khoảng mới.`,10)}
+done[i]=1}
+cur=-1;fl=-1;snap('Xong: merged = [(2, 9), (10, 14), (18, 25)], tổng = 7 + 4 + 7 = 18 phút thực tế.',11);
+return fr}};
+
+/* ---------- 7. Generator + Chunking ---------- */
+const genAlgo={name:'Generator + Chunking',title:'Pipeline yield và gom lô',H:346,
+desc:'Thực hành 7 (thu nhỏ): mỗi lúc chỉ 1 đơn được tạo ra và chảy qua pipeline. Đơn hợp lệ vào bộ đệm, đủ 3 đơn thì ghi 1 lô rồi giải phóng.',
+code:['def stream_orders(n):','    statuses = ("PAID", "PAID", "CANCELLED", "PAID")','    for i in range(1, n + 1):','        yield {"oid": i, "status": statuses[i % 4],','               "amount": (i % 5) * 100000}','','def filter_valid(stream):','    for row in stream:','        if row["status"] == "PAID" and row["amount"] > 0:','            yield row','','def chunked(stream, size=3):','    buf = []','    for item in stream:','        buf.append(item)','        if len(buf) == size:','            yield buf; buf = []','    if buf: yield buf'],
+build(){
+const N=12,B=3,ST=['PAID','PAID','CANCELLED','PAID'];
+const Z=[[2,'stream_orders (nguồn)'],[27.5,'filter_valid (lọc)'],[53,'chunked: buf'],[78.5,'Đã ghi DB']];
+let tok=null,buf=[],bat=[],made=0,valid=0,sum=0;const fr=[];
+const tk=o=>({t:`#${o.id} ${o.st==='PAID'?'PAID':'HỦY'}`,s:fmt(o.amt)});
+const scene=()=>{const it=Z.map((z,n)=>({k:'z'+n,x:z[0]-1.5,y:0,w:23.5,h:250,c:'zone',t:z[1]}));
+if(tok){const p=tok.at==='src'?[2,48]:[27.5,48];it.push({k:'o'+tok.o.id,x:p[0],y:p[1],w:19.5,h:44,c:tok.c,...tk(tok.o)})}
+buf.forEach((o,n)=>it.push({k:'o'+o.id,x:53,y:48+n*48,w:19.5,h:44,c:'ok',...tk(o)}));
+bat.forEach((b,n)=>it.push({k:'B'+n,x:78.5,y:48+n*62,w:19.5,h:54,c:'ok soft',t:'Lô '+(n+1),s:b.map(o=>'#'+o.id).join(' '),f:{x:53,y:48}}));
+const held=buf.length+(tok?1:0),w=Math.max(held/N*100,2);
+it.push({k:'lr',x:0,y:262,w:100,h:20,c:'lbl',t:'Bộ nhớ đang giữ bao nhiêu bản ghi'});
+it.push({k:'rg',x:0,y:286,w,h:24,c:'ok bar'+(w<45?' thin':''),t:`Generator + chunk: ${held}`});
+it.push({k:'re',x:0,y:318,w:100,h:24,c:'bad bar',t:`Eager list: ${N} (nạp hết một lúc)`});
+return it};
+const vars=()=>[['đã sinh',made+'/'+N],['hợp lệ',valid],['len(buf)',buf.length],['số lô đã ghi',bat.length],['tổng doanh thu',fmt(sum)]];
+const snap=(m,l)=>fr.push({items:scene(),msg:m,line:l,vars:vars()});
+snap('Gọi chunked(filter_valid(stream_orders(12)), 3): chưa có đơn nào được tạo, RAM gần như bằng 0.',11);
+for(let i=1;i<=N;i++){const o={id:i,st:ST[i%4],amt:(i%5)*100000};made=i;
+tok={o,at:'src',c:'hi'};snap(`stream_orders yield đơn #${i} (${o.st}, ${fmt(o.amt)}). Chỉ 1 bản ghi này nằm trong RAM.`,3);
+const ok=o.st==='PAID'&&o.amt>0;tok={o,at:'flt',c:ok?'hi':'bad'};
+if(!ok){snap(`filter_valid: đơn #${i} bị loại vì ${o.st!=='PAID'?'status là CANCELLED':'amount = 0'}. Bản ghi bị bỏ và giải phóng ngay.`,8);tok=null;continue}
+snap(`filter_valid: đơn #${i} hợp lệ (PAID và amount > 0) → yield sang chunked.`,9);
+tok=null;buf.push(o);valid++;sum+=o.amt;snap(`buf.append(#${i}) → bộ đệm có ${buf.length}/${B} đơn.`,14);
+if(buf.length===B){bat.push(buf);buf=[];snap(`Đủ ${B} đơn → yield buf: ghi cả lô ${bat.length} trong 1 lần gọi DB, rồi buf = [].`,16)}}
+if(buf.length){bat.push(buf);const n=buf.length;buf=[];snap(`Hết luồng nhưng buf còn ${n} đơn → if buf: yield buf. Không bỏ sót lô dư cuối.`,17)}
+snap(`Xong: ${bat.length} lô, ${valid} đơn hợp lệ, tổng ${fmt(sum)}. RAM tối đa chỉ giữ ${B} bản ghi thay vì cả ${N}; với 100.000 đơn, slide đo được 0,49 MB so với 24,74 MB.`,17);
+return fr}};
+
+const algos=[hashAlgo,heapAlgo,sortAlgo,tpAlgo,swAlgo,miAlgo,genAlgo];
+
+/* ---------- engine ---------- */
+const stage=$('stage');let m=new Map(),svg=null;
+function paint(f){
+const seen=new Set();
+for(const it of f.items){seen.add(it.k);let el=m.get(it.k);const fresh=!el;
+if(fresh){el=document.createElement('div');stage.appendChild(el);m.set(it.k,el);
+if(it.f){Object.assign(el.style,{left:it.f.x+'%',top:it.f.y+'px',width:it.w+'%',height:it.h+'px'});el.className='it '+(it.c||'cell');void el.offsetWidth}}
+clearTimeout(el._t);
+el.className='it '+(it.c||'cell')+(fresh&&!it.f?' enter':'');
+Object.assign(el.style,{left:it.x+'%',top:it.y+'px',width:it.w+'%',height:it.h+'px'});
+const html=(it.t!==undefined&&it.t!==''?`<b>${esc(it.t)}</b>`:'')+(it.s!==undefined&&it.s!==''?String(it.s).split('\n').map(x=>`<small>${esc(x)}</small>`).join(''):'');
+if(el._h!==html){el.innerHTML=html;el._h=html}}
+for(const [k,el] of m)if(!seen.has(k)&&!el.classList.contains('leave')){el.classList.add('leave');el._t=setTimeout(()=>{el.remove();m.delete(k)},420)}
+svg.innerHTML=(f.edges||[]).map(e=>`<line x1="${e[0]}%" y1="${e[1]}" x2="${e[2]}%" y2="${e[3]}"/>`).join('');
+}
+
+let A=0,S=0,frames=[],timer=null;
+const tabs=$('tabs');
+tabs.innerHTML=algos.map((a,i)=>`<button role="tab" id="tab${i}" data-i="${i}">${esc(a.name)}</button>`).join('');
+function load(a,s=0){stop();A=a;const al=algos[a];frames=al.build();S=Math.max(0,Math.min(s,frames.length-1));
+stage.innerHTML='<svg aria-hidden="true"></svg>';svg=stage.firstChild;m=new Map();stage.style.height=al.H+'px';
+$('vtitle').textContent=al.title;$('vdesc').textContent=al.desc;
+$('code').innerHTML=al.code.map(l=>`<span class="ln">${esc(l)||' '}</span>`).join('');
+tabs.querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-selected',i===a));
+$('scrub').max=frames.length-1;show()}
+function show(){const f=frames[S];paint(f);$('msg').textContent=f.msg;
+$('code').querySelectorAll('.ln').forEach((l,i)=>l.classList.toggle('on',i===f.line));
+$('vars').innerHTML=f.vars.map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('');
+$('cnt').textContent=`Bước ${S+1}/${frames.length}`;$('scrub').value=S;
+$('prev').disabled=$('first').disabled=S===0;$('next').disabled=S===frames.length-1}
+function stop(){clearInterval(timer);timer=null;$('play').textContent='▶ Chạy'}
+function play(){if(timer)return stop();if(S>=frames.length-1){S=0;show()}const sp=+$('speed').value;
+document.documentElement.style.setProperty('--d',Math.min(.6,sp/2000)+'s');
+$('play').textContent='⏸ Dừng';timer=setInterval(()=>{if(S<frames.length-1){S++;show()}else stop()},sp)}
+const step=d=>{stop();S=Math.max(0,Math.min(frames.length-1,S+d));show()};
+$('play').onclick=play;$('next').onclick=()=>step(1);$('prev').onclick=()=>step(-1);$('first').onclick=()=>{stop();S=0;show()};
+$('scrub').oninput=e=>{stop();S=+e.target.value;show()};
+$('speed').onchange=()=>{const sp=+$('speed').value;document.documentElement.style.setProperty('--d',Math.min(.6,sp/2000)+'s');if(timer){stop();play()}};
+tabs.onclick=e=>{const b=e.target.closest('button');if(b)load(+b.dataset.i)};
+document.querySelectorAll('.go').forEach(b=>b.onclick=()=>{load(+b.dataset.a);$('viz').scrollIntoView({behavior:'smooth'})});
+addEventListener('keydown',e=>{if(/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;
+if(e.key==='ArrowRight'){e.preventDefault();step(1)}else if(e.key==='ArrowLeft'){e.preventDefault();step(-1)}else if(e.key===' '&&e.target.tagName!=='BUTTON'){e.preventDefault();play()}});
+
+/* ---------- mind map wires ---------- */
+function wires(){const map=$('map'),w=$('wires');if(innerWidth<=860){w.innerHTML='';return}
+const r=map.getBoundingClientRect(),o=$('root').getBoundingClientRect(),cy=o.top+o.height/2-r.top;
+w.innerHTML=[...map.querySelectorAll('.card')].map(c=>{const b=c.getBoundingClientRect(),ey=b.top+b.height/2-r.top,L=b.left<o.left;
+const sx=(L?o.left:o.right)-r.left,ex=(L?b.right:b.left)-r.left,dx=(sx-ex)/2;
+return `<path d="M${sx} ${cy} C${sx-dx} ${cy} ${ex+dx} ${ey} ${ex} ${ey}" fill="none" stroke="#e6f5c8" stroke-opacity=".6" stroke-width="2.5"/><circle cx="${ex}" cy="${ey}" r="4.5" fill="#e6f5c8"/>`}).join('')}
+if(typeof ResizeObserver!=='undefined'){const mapRO=new ResizeObserver(wires);mapRO.observe($('map'))}
+addEventListener('load',wires);
+
+const h=window.claude?.hot;
+const start=d=>{load(d&&d.a>=0&&d.a<algos.length?d.a:0,d&&d.s||0);wires()};
+h?.snapshot?.(()=>({a:A,s:S}));
+h?.ready?h.ready(start):start(h?.data??{});
+}
+</script>
+</body>
+</html>
