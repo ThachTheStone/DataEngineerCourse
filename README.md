@@ -4,15 +4,16 @@ Kho lưu trữ bài tập dành cho giảng viên xem xét và quản lý bài t
 
 ## Cấu trúc thư mục
 
-- Mỗi buổi học có một thư mục riêng: `Buổi 1` đến `Buổi 60`.
+- Mỗi buổi học có một thư mục riêng: `Buổi 01` đến `Buổi 60`.
 - Lưu bài làm, tài liệu và ghi chú của buổi học vào thư mục tương ứng.
-- Giữ tên thư mục theo đúng định dạng `Buổi [number]` để thuận tiện tra cứu.
+- Dùng số thứ tự có hai chữ số cho các buổi 1–9 để GitHub sắp xếp thư mục đúng thứ tự.
+- Giữ tên thư mục theo định dạng `Buổi [number]` để thuận tiện tra cứu.
 
 Ví dụ:
 
 ```text
-Buổi 1/
-Buổi 2/
+Buổi 01/
+Buổi 02/
 ...
 Buổi 60/
 ```
